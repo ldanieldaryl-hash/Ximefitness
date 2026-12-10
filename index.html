@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🐑 Reto Bachicha — La Oveja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:ital,wght@0,400;0,700;0,800;1,700&display=swap" rel="stylesheet" />
+<style>
+  /* ===========================================================
+     🎨 COLORES (rosa + un poquito de morado)
+     Cambia estos valores y cambia toda la página.
+     =========================================================== */
+  :root{
+    --pink:        #ff6fb5;
+    --pink-soft:   #ffa6d4;
+    --pink-deep:   #e23a8d;
+    --purple:      #a06cf0;
+    --purple-deep: #7b3ff2;
+    --cream:       #fff2f9;
+    --ink:         #5a2a52;
+    --ink-soft:    #8a5a82;
+    --gold:        #ffcf4d;
+    --danger:      #ff4d6d;
+    --shadow:      0 6px 0 rgba(123,63,242,.22);
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:'Nunito', system-ui, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #ffe3f3 0%, transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, #f1e0ff 0%, transparent 55%),
+      linear-gradient(160deg, #ffd9ee 0%, #ffe9f6 40%, #f3e4ff 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* corazoncitos y estrellitas flotando de fondo */
+  .sky{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .sky span{
+    position:absolute; bottom:-40px; font-size:22px; opacity:.55;
+    animation:float-up linear infinite;
+  }
+  @keyframes float-up{
+    0%{ transform:translateY(0) rotate(0); opacity:0; }
+    10%{ opacity:.6; }
+    90%{ opacity:.6; }
+    100%{ transform:translateY(-115vh) rotate(360deg); opacity:0; }
+  }
+
+  .wrap{ position:relative; z-index:1; max-width:860px; margin:0 auto; padding:28px 18px 70px; }
+
+  .pixel{ font-family:'Press Start 2P', cursive; line-height:1.6; }
+
+  /* ---------- Panel base estilo caja de videojuego ---------- */
+  .panel{
+    background:var(--cream);
+    border:4px solid var(--pink-deep);
+    border-radius:18px;
+    box-shadow: var(--shadow), 0 0 0 4px #fff inset;
+    padding:22px;
+    margin:20px 0;
+  }
+  .panel h2{ margin:0 0 4px; }
+
+  /* ================= PANTALLA DE TÍTULO ================= */
+  .title-card{
+    text-align:center;
+    background:linear-gradient(160deg, #ff8ac4, #c77bff);
+    border:4px solid #fff;
+    border-radius:22px;
+    box-shadow:0 10px 0 rgba(123,63,242,.3), 0 0 0 4px var(--pink-deep);
+    padding:30px 22px 26px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+  }
+  .title-card::before{
+    content:""; position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 14px, transparent 14px 28px);
+    pointer-events:none;
+  }
+  .title-card .pre{
+    font-size:11px; letter-spacing:1px; opacity:.95; margin-bottom:14px;
+  }
+  .title-card h1{
+    margin:0; font-size:26px; text-shadow:3px 3px 0 var(--purple-deep);
+  }
+  .sheep{
+    font-size:76px; display:inline-block; margin:6px 0 2px;
+    animation:bob 2.6s ease-in-out infinite; filter:drop-shadow(0 8px 6px rgba(0,0,0,.18));
+  }
+  @keyframes bob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-12px) } }
+  .tagline{ font-size:15px; font-weight:800; margin-top:8px; }
+  .vigencia{
+    display:inline-block; margin-top:14px; background:rgba(255,255,255,.22);
+    border:2px solid #fff; border-radius:999px; padding:7px 16px; font-weight:800; font-size:14px;
+  }
+  .daterange{ margin-top:12px; font-size:13px; font-weight:700; opacity:.95; }
+  .daterange b{ background:rgba(255,255,255,.2); padding:3px 8px; border-radius:8px; }
+
+  /* ================= TARJETA DE JUGADORA / HUD ================= */
+  .hud{ display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; }
+  .avatar{
+    width:84px; height:84px; border-radius:16px; display:grid; place-items:center;
+    font-size:46px; background:linear-gradient(160deg,#ffd0ea,#e9ccff);
+    border:3px solid var(--pink-deep); box-shadow:inset 0 -4px 0 rgba(123,63,242,.15);
+  }
+  .hud-info h2{ font-size:14px; }
+  .hud-info .who{ font-size:13px; color:var(--ink-soft); font-weight:800; margin-top:2px; }
+  .lvl{
+    display:inline-block; margin-top:8px; background:var(--purple); color:#fff;
+    font-family:'Press Start 2P',cursive; font-size:10px; padding:7px 10px; border-radius:10px;
+    box-shadow:0 4px 0 var(--purple-deep);
+  }
+
+  .stats{ display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .stat{
+    flex:1 1 120px; background:#fff; border:3px solid var(--pink-soft); border-radius:14px;
+    padding:12px; text-align:center;
+  }
+  .stat .k{ font-size:11px; color:var(--ink-soft); font-weight:800; text-transform:uppercase; letter-spacing:.5px; }
+  .stat .v{ font-size:22px; font-weight:800; color:var(--pink-deep); margin-top:4px; }
+  .stat .v small{ font-size:12px; color:var(--ink-soft); }
+
+  /* barra de puntos / XP */
+  .xp-wrap{ margin-top:18px; }
+  .xp-top{ display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:14px; margin-bottom:8px; }
+  .xp-top .pts{ color:var(--purple-deep); font-family:'Press Start 2P',cursive; font-size:14px; }
+  .bar{
+    height:22px; background:#ffe0f0; border:3px solid var(--pink-deep); border-radius:999px; overflow:hidden;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.08);
+  }
+  .bar>i{
+    display:block; height:100%; width:0%;
+    background:linear-gradient(90deg,var(--pink),var(--purple));
+    border-radius:999px; transition:width .6s cubic-bezier(.2,.8,.2,1);
+    background-size:200% 100%; animation:shine 3s linear infinite;
+  }
+  @keyframes shine{ to{ background-position:200% 0 } }
+
+  /* ================= SECCIONES ================= */
+  .section-head{ display:flex; align-items:center; gap:10px; margin:30px 4px 2px; }
+  .section-head .pixel{ font-size:14px; color:var(--pink-deep); }
+  .section-head .line{ flex:1; height:4px; background:repeating-linear-gradient(90deg,var(--pink-soft) 0 10px,transparent 10px 18px); border-radius:4px; }
+
+  /* lista de misiones */
+  .mission{
+    display:flex; align-items:center; gap:14px; padding:14px;
+    background:#fff; border:3px solid var(--pink-soft); border-radius:14px; margin:12px 0;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s;
+  }
+  .mission:hover{ transform:translateY(-2px); box-shadow:0 6px 0 rgba(160,108,240,.18); }
+  .mission.done{ border-color:#7bd88f; background:#f1fff4; }
+  .m-icon{ font-size:30px; flex:none; width:40px; text-align:center; }
+  .m-body{ flex:1; min-width:0; }
+  .m-name{ font-weight:800; font-size:16px; }
+  .mission.done .m-name{ text-decoration:line-through; color:var(--ink-soft); }
+  .m-desc{ font-size:13px; color:var(--ink-soft); margin-top:3px; }
+  .m-note{
+    display:inline-block; margin-top:6px; font-size:11px; font-weight:800;
+    background:#fff3da; color:#b07b00; border:2px solid #ffdf99; border-radius:8px; padding:3px 8px;
+  }
+  .m-pts{
+    flex:none; font-family:'Press Start 2P',cursive; font-size:10px; color:#fff;
+    background:linear-gradient(160deg,var(--pink),var(--purple)); padding:9px 10px; border-radius:10px;
+    box-shadow:0 4px 0 rgba(123,63,242,.3); white-space:nowrap;
+  }
+  .m-btn{
+    flex:none; cursor:pointer; border:none; font-family:'Nunito',sans-serif; font-weight:800;
+    font-size:14px; color:var(--pink-deep); background:#fff; border:3px solid var(--pink);
+    border-radius:12px; padding:10px 12px; transition:.15s; min-width:118px;
+  }
+  .m-btn:hover{ background:var(--pink); color:#fff; }
+  .m-btn:active{ transform:translateY(2px); }
+  .mission.done .m-btn{ background:#7bd88f; border-color:#5cbf73; color:#fff; }
+
+  /* reto final (boss) */
+  .boss{
+    background:linear-gradient(160deg,#fff,#ffeaf6);
+    border:4px solid var(--purple-deep);
+    box-shadow:0 8px 0 rgba(123,63,242,.25), 0 0 0 4px #fff inset;
+  }
+  .boss .crown{ font-size:34px; }
+  .extra-mission{
+    margin-top:14px; background:#f6ecff; border:3px dashed var(--purple);
+    border-radius:14px; padding:14px; display:flex; gap:12px; align-items:flex-start;
+  }
+  .extra-mission .ei{ font-size:28px; }
+
+  /* calorías */
+  .rule{
+    display:flex; gap:12px; align-items:flex-start; padding:12px 14px;
+    background:#fff; border:3px solid var(--pink-soft); border-radius:14px; margin:10px 0;
+  }
+  .rule .num{
+    flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+    background:var(--purple); color:#fff; font-family:'Press Start 2P',cursive; font-size:11px;
+  }
+  .rule .num.star{ background:var(--pink-deep); }
+  .rule p{ margin:0; font-weight:700; font-size:15px; }
+  .rule b{ color:var(--pink-deep); }
+
+  .today{
+    margin-top:16px; background:linear-gradient(160deg,#fff,#f3e9ff);
+    border:3px solid var(--purple); border-radius:14px; padding:16px;
+  }
+  .today h3{ margin:0 0 10px; font-size:14px; color:var(--purple-deep); }
+  .callout{
+    background:linear-gradient(160deg,#fff,#fff0fa);
+    border:3px dashed var(--pink); border-radius:14px; padding:14px 16px;
+    font-weight:700; font-size:14px; line-height:1.55; margin-bottom:14px;
+  }
+  .callout b{ color:var(--pink-deep); }
+  .monthnote{
+    margin-top:12px; background:#fff; border:2px solid var(--purple);
+    border-radius:12px; padding:12px 14px; font-weight:800; font-size:14px;
+    color:var(--purple-deep); line-height:1.5;
+  }
+  .monthnote b{ color:var(--pink-deep); }
+  .ledger{ display:flex; flex-direction:column; gap:6px; }
+  .ledger .row{ display:flex; justify-content:space-between; font-weight:800; font-size:15px; padding:6px 2px; border-bottom:2px dotted #e6d4ff; }
+  .ledger .row.total{ border-bottom:none; margin-top:4px; font-size:18px; color:var(--purple-deep); border-top:3px solid var(--purple); padding-top:10px; }
+  .neg{ color:var(--danger); }
+  .pos{ color:#2fa35b; }
+
+  /* castigo */
+  .danger-panel{
+    background:linear-gradient(160deg,#fff0f3,#ffe0e6);
+    border:4px solid var(--danger);
+    box-shadow:0 8px 0 rgba(255,77,109,.25), 0 0 0 4px #fff inset;
+  }
+  .danger-panel h2{ color:var(--danger); }
+  .skull{ font-size:30px; }
+  .punish{
+    display:flex; gap:12px; align-items:center; padding:14px; background:#fff;
+    border:3px solid #ffb3c0; border-radius:14px; margin:10px 0;
+  }
+  .punish .pv{
+    margin-left:auto; font-family:'Press Start 2P',cursive; font-size:11px; color:#fff;
+    background:var(--danger); padding:9px 11px; border-radius:10px; white-space:nowrap;
+  }
+
+  /* footer cariño */
+  .love{
+    text-align:center; margin-top:30px; padding:26px 20px;
+    background:linear-gradient(160deg,#ff8ac4,#b57bff); color:#fff;
+    border-radius:20px; border:4px solid #fff; box-shadow:0 8px 0 rgba(123,63,242,.3);
+  }
+  .love .big{ font-size:40px; }
+  .love p{ font-weight:800; font-size:16px; margin:10px 0 0; line-height:1.5; }
+  .love .sign{ margin-top:14px; font-family:'Press Start 2P',cursive; font-size:10px; opacity:.95; }
+
+  .reset{
+    display:block; margin:22px auto 0; cursor:pointer; background:transparent;
+    border:2px dashed var(--ink-soft); color:var(--ink-soft); font-weight:800;
+    border-radius:10px; padding:8px 14px; font-size:13px;
+  }
+  .reset:hover{ color:var(--pink-deep); border-color:var(--pink-deep); }
+
+  /* chispitas al completar */
+  .spark{ position:fixed; z-index:50; pointer-events:none; font-size:22px; animation:pop .9s ease forwards; }
+  @keyframes pop{
+    0%{ transform:translate(0,0) scale(.4); opacity:1; }
+    100%{ transform:translate(var(--dx), var(--dy)) scale(1.3); opacity:0; }
+  }
+
+  @media (max-width:560px){
+    .title-card h1{ font-size:19px; }
+    .mission{ flex-wrap:wrap; }
+    .m-btn{ width:100%; }
+    .m-pts{ order:3; }
+  }
+</style>
+</head>
+<body>
+  <div class="sky" id="sky"></div>
+
+  <div class="wrap">
+
+    <!-- ===================== TÍTULO ===================== -->
+    <div class="title-card">
+      <div class="pre pixel">✨ BIENVENIDA AL ✨</div>
+      <div class="sheep">🐑</div>
+      <h1 class="pixel">RETO BACHICHA</h1>
+      <div class="tagline">El juego de la Oveja para bajar de peso 💪💕</div>
+      <div class="vigencia">📅 Vigencia: hasta el 9 de enero</div>
+      <div class="daterange">Inicia <b id="d-inicio">9 de diciembre</b> &nbsp;·&nbsp; Termina <b id="d-fin">9 de junio</b></div>
+    </div>
+
+    <!-- ===================== JUGADORA / HUD ===================== -->
+    <div class="panel">
+      <div class="hud">
+        <div class="avatar">🐑</div>
+        <div class="hud-info">
+          <h2 class="pixel">JUGADORA</h2>
+          <div class="who" id="who">la Oveja 🩷</div>
+          <span class="lvl" id="lvl">NIVEL 1</span>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="xp-wrap">
+        <div class="xp-top">
+          <span>Puntos conseguidos</span>
+          <span class="pts"><span id="ptsNow">0</span> / <span id="ptsMax">0</span></span>
+        </div>
+        <div class="bar"><i id="xpbar"></i></div>
+      </div>
+    </div>
+
+    <!-- ===================== MISIONES SECUNDARIAS ===================== -->
+    <div class="section-head"><span class="pixel">⚔️ MISIONES SECUNDARIAS</span><span class="line"></span></div>
+    <div class="panel" id="misionesSecundarias"></div>
+
+    <!-- ===================== RETO FINAL ===================== -->
+    <div class="section-head"><span class="pixel">👑 RETO FINAL</span><span class="line"></span></div>
+    <div class="panel boss" id="retoFinal"></div>
+
+    <!-- ===================== MISIONES DE LA SEMANA ===================== -->
+    <div class="section-head"><span class="pixel">🗓️ MISIONES DE LA SEMANA</span><span class="line"></span></div>
+    <div class="panel" id="misionesSemana"></div>
+
+    <!-- ===================== REGLAS DE CALORÍAS ===================== -->
+    <div class="section-head"><span class="pixel">🍽️ REGLAS DE CALORÍAS</span><span class="line"></span></div>
+    <div class="panel" id="reglasCalorias"></div>
+
+    <!-- ===================== CASTIGOS ===================== -->
+    <div class="section-head"><span class="pixel">💀 CASTIGOS</span><span class="line"></span></div>
+    <div class="panel danger-panel" id="castigos"></div>
+
+    <!-- ===================== CARIÑO ===================== -->
+    <div class="love">
+      <div class="big">🐑💗</div>
+      <p>¡Tú puedes, mi Ovejita! Cada misión es un pasito y yo estoy orgulloso de ti en cada uno. 🌸</p>
+      <div class="sign">🚀 ¡QUE COMIENCE EL JUEGO! 🚀</div>
+    </div>
+
+    <button class="reset" id="reset">↺ Reiniciar progreso</button>
+  </div>
+
+<script>
+/* ===================================================================
+   👉 ¿CÓMO AGREGAR O CAMBIAR COSAS? ¡SÚPER FÁCIL!
+   -------------------------------------------------------------------
+   Todo está en estas listas. Para AGREGAR una misión nueva, copia una
+   línea { ... } y cámbiale el texto. Para QUITARLA, borra su línea.
+
+   Cada misión puede tener:
+     icon  -> el emoji
+     nombre-> el texto principal
+     desc  -> (opcional) texto chiquito debajo
+     pts   -> puntos que da al completarla (pon 0 si no da puntos)
+     note  -> (opcional) etiqueta amarilla con un aviso
+   =================================================================== */
+
+  // Datos de la jugadora y fechas
+  const JUGADORA = {
+    nombre:  "la Oveja 🩷",
+    inicio:  "9 de diciembre",
+    fin:     "9 de junio",
+  };
+
+  // Estadísticas que se muestran en la tarjeta
+  const STATS = [
+    { k:"Calorías al día", v:"1300", sub:"cal" },
+    { k:"Mínimo permitido", v:"1100", sub:"cal" },
+    { k:"Evento Navidad", v:"2000", sub:"cal 🎄" },
+  ];
+
+  // ⚔️ Misiones secundarias
+  const MISIONES_SECUNDARIAS = [
+    { icon:"🐧", nombre:"Gif del Pingüino de Puerta", pts:200 },
+    { icon:"🐧", nombre:"Gif del Pingüino de Materiales", pts:200 },
+    { icon:"📄", nombre:"Volante para clientes", pts:60 },
+    { icon:"🎬", nombre:"Video profesional con efectos especiales", pts:200 },
+  ];
+
+  // 👑 Reto final (el jefe)
+  const RETO_FINAL = {
+    icon:"🐑",
+    nombre:'Portafolio "Oveja"',
+    desc:"Con todos los proyectos, el CV de la Oveja, los logros y lo más cool que haya hecho 😎",
+    pts:300,
+    extra:{
+      icon:"🐶",
+      nombre:"Misión extra: sacar a sus wawas a pasear todos los días durante 2 semanas",
+      note:"Mandar evidencia diaria 📸",
+    },
+  };
+
+  // 🗓️ Misiones de la semana (algunas dan puntos, otras son avisos)
+  const MISIONES_SEMANA = [
+    { icon:"📸", nombre:"Enviar tus capturas de comida (1300 cal)", desc:"Todos los días, ¡sin falta!", note:"DIARIO 💌", pts:0 },
+    { icon:"📱", nombre:"Subir 10 posts esta semana", note:"Si no cumples: -300 calorías", pts:0 },
+    { icon:"🇬🇧", nombre:"Hablar en inglés con Dani mínimo 1 hora", note:"Vigencia: esta semana", pts:50 },
+    { icon:"📷", nombre:"Misión de mañana: foto en ropa interior y guardarla", desc:"Para ver tu progreso 💪", pts:60 },
+  ];
+
+  // 🍽️ Reglas de calorías
+  const REGLAS = [
+    { n:"★", star:true, html:"Comerás <b>1300 calorías</b> al día. ¡Quiero <b>DIARIO</b> tus capturas! 📸" },
+    { n:"1", html:"1 día que no me la envíes contará como <b>-100 calorías</b> al día siguiente." },
+    { n:"2", html:"La Oveja no puede comer debajo de <b>1100</b>. Si juntas muchas de -100, habrá un <b>castigo a medida</b>." },
+    { n:"3", html:"Si llevas <b>3 castigos</b>, el tercero será automáticamente <b>el gozo del pingüino solar</b> ☀️🐧." },
+  ];
+
+  // ⚖️ Balance de castigos vs recompensas
+  //   Las RECOMPENSAS (los puntos que ganas en las misiones) van borrando
+  //   los castigos. El subsidio de la Oveja también ayuda. Si al terminar
+  //   el mes todavía queda saldo, el mes siguiente se reparte ese saldo
+  //   entre todos los días para saber cuántas calorías de menos comer.
+  const BALANCE = {
+    castigos:          500,  // castigos acumulados este mes (en calorías)
+    subsidio:          250,  // subsidio de la Oveja 💕 (resta castigos)
+    diasMesSiguiente:   31,  // para repartir el saldo si queda pendiente
+    calPorPunto:         1,  // cuántas calorías de recompensa vale cada punto
+  };
+
+  // 💀 Castigos
+  const CASTIGOS = [
+    { icon:"🔥", nombre:"Si no entrena un solo día de este mes", val:"-500 cal" },
+    { icon:"📱", nombre:"Si no completa los 10 posts de la semana", val:"-300 cal" },
+    { icon:"☀️", nombre:"Al 3er castigo acumulado: el gozo del pingüino solar", val:"🐧" },
+  ];
+
+/* =================================================================== */
+/*   De aquí para abajo es la "maquinaria". No necesitas tocarla :)     */
+/* =================================================================== */
+
+  const $ = (id)=>document.getElementById(id);
+  const STORE_KEY = "retoBachicha.done.v1";
+  let done = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+
+  // junta todas las misiones con puntos para calcular el total
+  const allMissions = [];
+  MISIONES_SECUNDARIAS.forEach((m,i)=> allMissions.push({...m, id:"sec"+i}));
+  allMissions.push({...RETO_FINAL, id:"boss"});
+  MISIONES_SEMANA.forEach((m,i)=> allMissions.push({...m, id:"sem"+i}));
+
+  const maxPts = allMissions.reduce((s,m)=> s + (m.pts||0), 0);
+
+  function currentPts(){
+    return allMissions.reduce((s,m)=> s + (done[m.id] && m.pts ? m.pts : 0), 0);
+  }
+
+  function levelFor(pts){ return Math.floor(pts / 300) + 1; }
+
+  // ---- render tarjeta jugadora ----
+  $("who").textContent = JUGADORA.nombre;
+  $("d-inicio").textContent = JUGADORA.inicio;
+  $("d-fin").textContent = JUGADORA.fin;
+  $("ptsMax").textContent = maxPts;
+  $("stats").innerHTML = STATS.map(s=>`
+    <div class="stat"><div class="k">${s.k}</div><div class="v">${s.v} <small>${s.sub||""}</small></div></div>
+  `).join("");
+
+  // ---- plantilla de una misión ----
+  function missionHTML(m){
+    const isDone = !!done[m.id];
+    const hasPts = m.pts && m.pts>0;
+    return `
+      <div class="mission ${isDone?'done':''}" data-id="${m.id}">
+        <div class="m-icon">${m.icon}</div>
+        <div class="m-body">
+          <div class="m-name">${m.nombre}</div>
+          ${m.desc?`<div class="m-desc">${m.desc}</div>`:""}
+          ${m.note?`<div class="m-note">${m.note}</div>`:""}
+        </div>
+        ${hasPts?`<div class="m-pts">+${m.pts} pts</div>`:""}
+        <button class="m-btn" data-id="${m.id}">${isDone?'✓ ¡Hecho!':'Completar'}</button>
+      </div>`;
+  }
+
+  // ---- render listas ----
+  $("misionesSecundarias").innerHTML =
+    MISIONES_SECUNDARIAS.map((m,i)=> missionHTML({...m, id:"sec"+i})).join("");
+
+  $("retoFinal").innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+      <span class="crown">👑</span>
+      <h2 class="pixel" style="font-size:13px;color:var(--purple-deep)">EL JEFE FINAL</h2>
+    </div>
+    ${missionHTML({...RETO_FINAL, id:"boss"})}
+    <div class="extra-mission">
+      <div class="ei">${RETO_FINAL.extra.icon}</div>
+      <div>
+        <div class="m-name">${RETO_FINAL.extra.nombre}</div>
+        <div class="m-note">${RETO_FINAL.extra.note}</div>
+      </div>
+    </div>`;
+
+  $("misionesSemana").innerHTML =
+    MISIONES_SEMANA.map((m,i)=> missionHTML({...m, id:"sem"+i})).join("");
+
+  // ---- reglas de calorías ----
+  $("reglasCalorias").innerHTML = `
+    <div class="callout">
+      💡 <b>¿Cómo funciona?</b> Las <b>recompensas</b> que ganas en las misiones van
+      <b>borrando los castigos</b>. ¡Mientras más premios consigas, más calorías rescatas!
+      <br><br>
+      Si al <b>terminar el mes</b> la Oveja la regó mucho y todavía queda saldo,
+      el <b>mes siguiente</b> ese saldo se reparte entre todos los días para saber
+      cuántas calorías debería comer. 🐑💕
+    </div>` +
+    REGLAS.map(r=>`
+      <div class="rule">
+        <div class="num ${r.star?'star':''}">${r.n}</div>
+        <p>${r.html}</p>
+      </div>`).join("") + `
+    <div class="today">
+      <h3>⚖️ Balance de la Oveja</h3>
+      <div class="ledger">
+        <div class="row"><span>🏆 Recompensas conseguidas</span><span class="pos" id="balRec">0 cal</span></div>
+        <div class="row"><span>💕 Subsidio de la Oveja</span><span class="pos" id="balSub">0 cal</span></div>
+        <div class="row"><span>💀 Castigos acumulados</span><span class="neg" id="balCas">0 cal</span></div>
+        <div class="row total"><span>Saldo pendiente</span><span id="balSaldo">0 cal</span></div>
+      </div>
+      <div class="monthnote" id="balMsg"></div>
+    </div>`;
+
+  // ---- castigos ----
+  $("castigos").innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <span class="skull">💀</span>
+      <h2 class="pixel" style="font-size:13px">¡CUIDADO, OVEJITA!</h2>
+    </div>` +
+    CASTIGOS.map(c=>`
+      <div class="punish">
+        <span style="font-size:26px">${c.icon}</span>
+        <span style="font-weight:800;font-size:15px">${c.nombre}</span>
+        <span class="pv">${c.val}</span>
+      </div>`).join("");
+
+  // ---- actualizar puntos / nivel / barra ----
+  function refresh(){
+    const pts = currentPts();
+    $("ptsNow").textContent = pts;
+    $("lvl").textContent = "NIVEL " + levelFor(pts);
+    $("xpbar").style.width = (maxPts? Math.min(100, pts/maxPts*100) : 0) + "%";
+
+    // ⚖️ Balance: las recompensas (puntos) y el subsidio borran los castigos
+    const rec = pts * BALANCE.calPorPunto;
+    const saldo = Math.max(0, BALANCE.castigos - BALANCE.subsidio - rec);
+    $("balRec").textContent = "+" + rec + " cal";
+    $("balSub").textContent = "+" + BALANCE.subsidio + " cal";
+    $("balCas").textContent = "-" + BALANCE.castigos + " cal";
+    const saldoEl = $("balSaldo");
+    saldoEl.textContent = saldo > 0 ? ("-" + saldo + " cal") : "0 cal ✨";
+    saldoEl.className = saldo > 0 ? "neg" : "pos";
+    const perDay = saldo / BALANCE.diasMesSiguiente;
+    $("balMsg").innerHTML = saldo <= 0
+      ? "🎉 ¡Vas limpia, Ovejita! Tus recompensas cubrieron los castigos. 💖"
+      : `📅 Si el mes termina así, el próximo mes se reparte: <b>${saldo} ÷ ${BALANCE.diasMesSiguiente} días ≈ -${perDay.toFixed(0)} cal</b> cada día.`;
+  }
+
+  // ---- click en completar ----
+  function sparkle(x,y){
+    const emojis = ["✨","💖","⭐","🌸","💕"];
+    for(let i=0;i<8;i++){
+      const s=document.createElement("div");
+      s.className="spark"; s.textContent=emojis[i%emojis.length];
+      s.style.left=x+"px"; s.style.top=y+"px";
+      s.style.setProperty("--dx",(Math.random()*160-80)+"px");
+      s.style.setProperty("--dy",(-Math.random()*120-40)+"px");
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(),900);
+    }
+  }
+
+  document.body.addEventListener("click",(e)=>{
+    const btn = e.target.closest(".m-btn");
+    if(!btn) return;
+    const id = btn.dataset.id;
+    done[id] = !done[id];
+    localStorage.setItem(STORE_KEY, JSON.stringify(done));
+    const row = document.querySelector('.mission[data-id="'+id+'"]');
+    if(row){
+      row.classList.toggle("done", !!done[id]);
+      row.querySelector(".m-name") && row.querySelector(".m-btn");
+      row.querySelector(".m-btn").textContent = done[id] ? "✓ ¡Hecho!" : "Completar";
+    }
+    if(done[id]){ const r=btn.getBoundingClientRect(); sparkle(r.left+r.width/2, r.top+r.height/2); }
+    refresh();
+  });
+
+  // ---- reiniciar ----
+  $("reset").addEventListener("click",()=>{
+    if(confirm("¿Reiniciar todo el progreso de la Oveja? 🐑")){
+      done={}; localStorage.removeItem(STORE_KEY);
+      document.querySelectorAll(".mission").forEach(m=>{
+        m.classList.remove("done");
+        const b=m.querySelector(".m-btn"); if(b) b.textContent="Completar";
+      });
+      refresh();
+    }
+  });
+
+  refresh();
+
+  // ---- corazoncitos de fondo ----
+  (function(){
+    const sky=$("sky"); const set=["💗","💜","✨","🌸","⭐","🐑"];
+    for(let i=0;i<18;i++){
+      const s=document.createElement("span");
+      s.textContent=set[i%set.length];
+      s.style.left=Math.random()*100+"%";
+      s.style.fontSize=(14+Math.random()*18)+"px";
+      s.style.animationDuration=(10+Math.random()*14)+"s";
+      s.style.animationDelay=(-Math.random()*20)+"s";
+      sky.appendChild(s);
+    }
+  })();
+</script>
+</body>
+</html>
